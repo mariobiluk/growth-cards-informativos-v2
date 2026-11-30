@@ -94,11 +94,14 @@ h1::after{content:"";display:block;width:64px;height:5px;background:var(--blue);
 .modal.open{display:flex;align-items:center;justify-content:center}
 .panel{
   position:relative;width:min(1200px,100%);max-height:100%;background:var(--card);border-radius:20px;overflow:hidden;
-  display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);box-shadow:0 30px 80px rgba(0,0,0,.5);
+  display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);grid-template-rows:minmax(0,1fr);box-shadow:0 30px 80px rgba(0,0,0,.5);
 }
 .panel .img{background:var(--card);display:flex;align-items:center;justify-content:center;min-height:0}
 .panel .img img{width:100%;height:auto;max-height:calc(100vh - 32px);object-fit:contain}
-.info{padding:30px 28px 28px;overflow:auto;border-left:1px solid var(--line);min-height:0}
+/* Painel lateral flexível: o texto rola por dentro e a barra de ações fica sempre visível */
+.info{display:flex;flex-direction:column;overflow:hidden;border-left:1px solid var(--line);min-height:0;min-width:0}
+.info-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:30px 28px 22px;overflow-wrap:anywhere}
+.info h2{padding-right:34px}
 .info .kicker{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
 .info h2{margin:4px 0 0;font-size:26px;font-weight:700;line-height:1.1}
 .info .sub{margin:4px 0 0;color:var(--muted);font-size:15px;font-weight:300}
@@ -111,7 +114,7 @@ h1::after{content:"";display:block;width:64px;height:5px;background:var(--blue);
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips span{border:1.5px solid var(--line);border-radius:999px;padding:4px 11px;font-size:14px;font-weight:500}
 .info .ind{margin:0;font-size:15px;font-weight:300;line-height:1.45}
-.actions{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.actions{flex:none;display:flex;gap:10px;flex-wrap:wrap;padding:14px 28px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
 .btn{height:46px;padding:0 20px;border-radius:12px;border:0;font-size:15px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px}
 .btn-red{background:var(--blue);color:#fff}
 .btn-red:hover{filter:brightness(.92)}
@@ -134,8 +137,11 @@ footer b{display:block;color:#fff;font-weight:600;font-size:18px;letter-spacing:
 /* ---------- Mobile ---------- */
 @media (max-width:860px){
   .panel{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);width:100%}
-  .panel .img img{max-height:52vh}
-  .info{border-left:0;border-top:1px solid var(--line);padding:20px 18px 24px}
+  .panel .img img{max-height:min(52vh,calc(100vh - 300px))}
+  .info{border-left:0;border-top:1px solid var(--line)}
+  .info-body{padding:20px 18px 18px}
+  .info h2{padding-right:0}
+  .actions{padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))}
   .nav{width:42px;height:42px;top:auto;bottom:auto;transform:none}
   .panel .imgwrap .nav{top:50%;transform:translateY(-50%)}
 }
@@ -381,6 +387,7 @@ function fill(){
   bigImg.src = c.img; bigImg.alt = c.nome;
   counter.textContent = `${current+1} / ${visible.length}`;
   info.innerHTML = `
+    <div class="info-body">
     <div class="kicker">${c.cat}</div>
     <h2>${c.nome}</h2>
     <p class="sub">${c.sub}</p>
@@ -391,6 +398,7 @@ function fill(){
     <div class="chips">${c.disponivel.map(d=>`<span>${d}</span>`).join("")}</div>
     <h3>Indicado para</h3>
     <p class="ind">${c.indicado}</p>
+    </div>
     <div class="actions">
       <button class="btn btn-ghost" id="copyTxt" type="button">Copiar texto</button>
     </div>`;
